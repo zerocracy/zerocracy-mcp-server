@@ -19,7 +19,8 @@ it:
 	mkdir -p temp
 	npx -y @modelcontextprotocol/inspector --cli --config test/fixtures/claude-desktop-config.json \
 		--server zerocracy --method tools/list > temp/tools.json
-	jq empty temp/tools.json || { cat temp/tools.json; exit 1; }
+	jq -es 'length == 1 and any(.[0].tools[]?; .name == "give_management_advice")' temp/tools.json > /dev/null \
+		|| { cat temp/tools.json; exit 1; }
 	rm -rf temp
 
 tsc:
