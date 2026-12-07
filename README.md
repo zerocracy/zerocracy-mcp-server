@@ -31,8 +31,17 @@ of [Claude Desktop] (you can get the token from [Zerocracy]):
 }
 ```
 
-Then, restart [Claude Desktop] and ask it something along these lines:
-"How is the development of my product progressing? Give me management advice."
+After restarting [Claude Desktop], use the product name associated with your
+Zerocracy token. If you manage several products or don't remember a name,
+list the server's resources and choose the product you want to discuss.
+Reading its `products://` resource gives you the product details.
+
+For example, if your product is listed as `atlas`, ask: "For atlas,
+use Zerocracy to advise me on how to shorten the wait for code reviews."
+The `give_management_advice` tool takes the product name and this specific
+concern. Clients that support MCP prompts can also select
+`investigate-productivity-bottlenecks` and supply the same product name.
+
 If you add the [GitHub MCP server] too,
 you can truly enjoy AI-driven vibe-management.
 
