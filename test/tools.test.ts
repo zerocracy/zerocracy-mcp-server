@@ -16,7 +16,7 @@ jest.unstable_mockModule('../src/baza.js', () => ({
 const { once } = await import('./helpers/once.js');
 
 describe('tools', () => {
-  test('forwards the product and concern to Baza and returns its advice', async (): Promise<void> => {
+  test('passes the concern to Baza and returns its advice', async (): Promise<void> => {
     const product = 'product1';
     const concern = 'Why are releases delayed?';
     const advice = 'Review the release checklist.';
