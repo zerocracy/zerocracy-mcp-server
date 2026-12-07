@@ -5,11 +5,10 @@ import { z } from 'zod';
 import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
 
-// @ts-ignore Zod v3/v4 type compat with SDK v1.29
 server.registerPrompt(
   'investigate-productivity-bottlenecks',
   { argsSchema: { product: z.string() } },
-  // @ts-ignore TS2589: type instantiation depth
+
   ({ product }: { product: string }) => ({
     messages: [{
       role: 'user',
