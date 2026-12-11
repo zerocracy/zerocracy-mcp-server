@@ -47,6 +47,40 @@ describe('baza', () => {
     ).rejects.toThrow('HTTP error 303');
   });
 
+  test('releases the response stream after reading an HTTP error from its headers', async () => {
+    const stopped = jest.fn<() => void>();
+    const body = new ReadableStream<Uint8Array>({ cancel: stopped });
+    const response = new Response(body, {
+      status: 403, headers: { 'X-Zerocracy-Failure': 'Access denied' }
+    });
+    const request = jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+    try {
+      await expect(baza('/mcp/resource', 'PUT', {}, '')).rejects.toThrow(
+        'HTTP error 403: Access denied'
+      );
+      expect(stopped).toHaveBeenCalledTimes(1);
+    } finally {
+      request.mockRestore();
+    }
+  });
+
+  test('keeps the HTTP failure when the response stream has already failed', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller): void { controller.error(new Error('connection closed')); }
+    });
+    const response = new Response(body, {
+      status: 502, headers: { 'X-Zerocracy-Failure': 'Gateway unavailable' }
+    });
+    const request = jest.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+    try {
+      await expect(baza('/mcp/resource', 'PUT', {}, '')).rejects.toThrow(
+        'HTTP error 502: Gateway unavailable'
+      );
+    } finally {
+      request.mockRestore();
+    }
+  });
+
   test('wraps network failures in typed Error', async () => {
     const mock = jest.spyOn(globalThis, 'fetch');
     mock.mockRejectedValue(new TypeError('fetch failed'));
