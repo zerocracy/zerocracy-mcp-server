@@ -16,8 +16,7 @@ test:
 	node --experimental-vm-modules node_modules/.bin/jest --config jest.config.ts --no-color --ci
 
 it:
-	set -e; \
-	response=$$(mktemp "$${TMPDIR:-/tmp}/zerocracy-tools.XXXXXX"); \
+	set -e; response=$$(mktemp "$${TMPDIR:-/tmp}/zerocracy-tools.XXXXXX"); \
 	trap 'rm -f -- "$$response"' EXIT; \
 	npx -y @modelcontextprotocol/inspector --cli --config test/fixtures/claude-desktop-config.json \
 		--server zerocracy --method tools/list > "$$response"; \
