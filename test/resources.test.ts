@@ -29,6 +29,57 @@ describe('resources', () => {
     });
   });
 
+  test('completes the prompt and resource from the same product list', async (): Promise<void> => {
+    mock.mockResolvedValue('Atlas\nAtoll\nOther');
+    for (const [ref, name] of [
+      [{ type: 'ref/prompt', name: 'investigate-productivity-bottlenecks' }, 'product'],
+      [{ type: 'ref/resource', uri: 'products://{name}' }, 'name']
+    ] as const) {
+      const response = await once({
+        jsonrpc: '2.0', id: 1, method: 'completion/complete',
+        params: { ref, argument: { name, value: 'at' } }
+      });
+      expect(response.result?.completion?.values).toEqual(['Atlas', 'Atoll']);
+    }
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
+  test('retries failures and refreshes expired suggestions', async (): Promise<void> => {
+    const { completeProduct } = await import('../src/products.js');
+    const start = Date.now() + 5000;
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
+    try {
+      mock.mockRejectedValueOnce(new Error('Product catalog unavailable'));
+      await expect(completeProduct('a')).rejects.toThrow('Product catalog unavailable');
+      mock.mockResolvedValueOnce('Atlas');
+      await expect(completeProduct('a')).resolves.toEqual(['Atlas']);
+      clock.mockReturnValue(start + 5000);
+      mock.mockResolvedValueOnce('Apollo');
+      await expect(completeProduct('a')).resolves.toEqual(['Apollo']);
+      expect(mock).toHaveBeenCalledTimes(3);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  test('loads suggestions again when the connection changes', async (): Promise<void> => {
+    const { completeProduct } = await import('../src/products.js');
+    const settings = jest.replaceProperty(process, 'env', { ...process.env });
+    try {
+      process.env.ZEROCRACY_HOST = 'http://catalog-one.example';
+      mock.mockResolvedValueOnce('Atlas');
+      await expect(completeProduct('')).resolves.toEqual(['Atlas']);
+      process.env.ZEROCRACY_HOST = 'http://catalog-two.example';
+      mock.mockResolvedValueOnce('Apollo');
+      await expect(completeProduct('')).resolves.toEqual(['Apollo']);
+      process.env.ZEROCRACY_TOKEN = 'local-test-account';
+      mock.mockResolvedValueOnce('Artemis');
+      await expect(completeProduct('')).resolves.toEqual(['Artemis']);
+    } finally {
+      settings.restore();
+    }
+  });
+
   test('lists fake resources from baza', async (): Promise<void> => {
     const answer = await once({
       jsonrpc: '2.0' as const,
