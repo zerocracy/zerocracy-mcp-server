@@ -35,6 +35,11 @@ describe('baza', () => {
     expect(body).toContain('Disallow');
   });
 
+  test('sends the complete text of a PUT request', async () => {
+    const concern = '¿Por qué tardan las entregas?\nRelease 2';
+    await expect(baza('/echo', 'PUT', {}, concern)).resolves.toBe(concern);
+  });
+
   test('fetches non-existing page', async () => {
     await expect(
       baza('/this/path/does/not/exist', 'POST', {}, 'boom')
