@@ -26,7 +26,7 @@ try {
     'pack', '--ignore-scripts', '--json', '--pack-destination', scratch
   ], { cwd: root, encoding: 'utf8' }));
   runNpm([
-    'install', '--prefix', prefix, '--omit=dev', '--ignore-scripts',
+    'install', '--prefix', prefix, '--omit=dev', '--ignore-scripts', '--engine-strict',
     '--no-audit', '--no-fund', '--package-lock=false', join(scratch, result[0].filename)
   ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const pkg = JSON.parse(readFileSync(join(prefix, 'node_modules/zerocracy-mcp-server/package.json'), 'utf8'));
