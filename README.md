@@ -7,6 +7,10 @@
 [![Hits-of-Code](https://hitsofcode.com/github/zerocracy/zerocracy-mcp-server)](https://hitsofcode.com/view/github/zerocracy/zerocracy-mcp-server)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/zerocracy/zerocracy-mcp-server/blob/master/LICENSE.txt)
 
+Install [Node] with [Npm] and [Git] before setting up [Claude Desktop].
+Check that `npx --version` and `git --version` both work. The command
+below uses Git to fetch the server from GitHub.
+
 If you let Zerocracy help manage your product development,
 you may also enjoy integrating its management advice into your
 AI agent. For example, [Claude Desktop] becomes smarter when connected
@@ -52,6 +56,7 @@ The build also packs and installs the production package in a temporary director
 then checks that its executable starts from an unrelated directory with an empty
 npm cache and offline npm configuration. Run this check alone with `make package`.
 
+[Git]: https://git-scm.com/downloads
 [MCP]: https://modelcontextprotocol.io/
 [Npm]: https://www.npmjs.com/
 [Node]: https://nodejs.org/en
