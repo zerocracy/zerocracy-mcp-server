@@ -2,18 +2,22 @@
 // SPDX-License-Identifier: MIT
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import spawn from 'cross-spawn';
 
 const root = process.cwd();
-const npm = process.platform === 'win32'
-  ? [process.execPath, join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')]
-  : ['npm'];
-const runNpm = (args, options) => execFileSync(npm[0], [...npm.slice(1), ...args], options);
+const runNpm = (args, options) => {
+  const result = spawn.sync('npm', args, options);
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error(`npm ${args[0]} failed (${result.signal ?? result.status}): ${result.stderr}`);
+  }
+  return result.stdout;
+};
 const scratch = mkdtempSync(join(tmpdir(), 'mcp packed runtime '));
 const prefix = join(scratch, 'installed');
 const outside = join(scratch, 'unrelated');
