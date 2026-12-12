@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -29,7 +29,13 @@ try {
     'install', '--prefix', prefix, '--omit=dev', '--ignore-scripts',
     '--no-audit', '--no-fund', '--package-lock=false', join(scratch, result[0].filename)
   ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const pkg = JSON.parse(readFileSync(join(prefix, 'node_modules/zerocracy-mcp-server/package.json'), 'utf8'));
+  const manifest = join(prefix, 'node_modules/zerocracy-mcp-server/package.json');
+  const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
+  // On a development checkout, reproduce the manifest stamp applied at release.
+  if (pkg.version === '0.0.0') {
+    pkg.version = '1.2.3-test.1';
+    writeFileSync(manifest, JSON.stringify(pkg));
+  }
   console.log(`Packed bin=${pkg.bin.index}; production tsx=${pkg.dependencies.tsx ?? 'missing'}`);
   const transport = new StdioClientTransport({
     command: process.platform === 'win32' ? process.execPath : join(prefix, 'node_modules/.bin/index'),
@@ -48,6 +54,7 @@ try {
     client.connect(transport),
     new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('Packed startup timed out')), 10000); })
   ]);
+  assert.equal(client.getServerVersion()?.version, pkg.version);
   const tools = await client.listTools();
   assert(tools.tools.length > 0);
   console.log('PASS: installed bin starts outside the package with empty npm cache and offline registry');
