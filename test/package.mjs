@@ -25,6 +25,7 @@ try {
   const result = JSON.parse(runNpm([
     'pack', '--ignore-scripts', '--json', '--pack-destination', scratch
   ], { cwd: root, encoding: 'utf8' }));
+  assert.deepEqual(result[0].files.filter(({ path }) => /^(coverage|dist|temp)\//.test(path)), []);
   runNpm([
     'install', '--prefix', prefix, '--omit=dev', '--ignore-scripts',
     '--no-audit', '--no-fund', '--package-lock=false', join(scratch, result[0].filename)
