@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpError } from '@modelcontextprotocol/sdk/types.js';
 import { baza } from './baza.js';
 import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
@@ -42,14 +43,19 @@ server.resource(
       }
     }
   ),
-  async (uri, { name }) => ({
-    contents: [{
-      uri: uri.href,
-      text: await baza(
+  async (uri, { name }) => {
+    try {
+      const text = await baza(
         '/mcp/resource', 'PUT',
         { name: 'product', product: String(name) },
         ''
-      )
-    }]
-  })
+      );
+      return { contents: [{ uri: uri.href, text }] };
+    } catch (error) {
+      if (error instanceof Error && 'status' in error && error.status === 404) {
+        throw new McpError(-32002, 'Resource not found', { uri: uri.href });
+      }
+      throw error;
+    }
+  }
 );
