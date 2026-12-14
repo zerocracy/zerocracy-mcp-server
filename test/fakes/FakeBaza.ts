@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Zerocracy
 // SPDX-License-Identifier: MIT
 
+import { once } from 'node:events';
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 
 const route = (req: IncomingMessage, res: ServerResponse): void => {
@@ -37,9 +38,8 @@ export class FakeBaza {
     this.http = createServer(route);
   }
   async start(): Promise<string> {
-    await new Promise<void>((resolve): void => {
-      this.http.listen(0, '127.0.0.1', resolve);
-    });
+    this.http.listen(0, '127.0.0.1');
+    await once(this.http, 'listening');
     const addr = this.http.address();
     if (addr === null || typeof addr === 'string') {
       throw new Error('FakeBaza is not listening on a TCP port');
