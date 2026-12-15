@@ -36,6 +36,10 @@ Then, restart [Claude Desktop] and ask it something along these lines:
 If you add the [GitHub MCP server] too,
 you can truly enjoy AI-driven vibe-management.
 
+When scripting the server over standard input and output, wait for the
+last response before closing standard input. Closing the stream signals
+shutdown. The server allows up to one second for pending replies to finish.
+
 ## How to Contribute
 
 To test this project, simply run the following commands (you'll need
