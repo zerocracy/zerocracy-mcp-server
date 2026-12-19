@@ -20,6 +20,7 @@ const waitForResponse = async (buffer: ReadBuffer, msec = 5000): Promise<JSONRPC
     }
     await new Promise(resolve => setTimeout(resolve, 50));
   }
+  await server.close();
   throw new Error('Timeout waiting for response');
 };
 
