@@ -32,8 +32,13 @@ export const baza = async function(path: string, method: string,
   if (response.status != 200) {
     let error = `HTTP error ${response.status}`;
     const why = response.headers.get('X-Zerocracy-Failure');
-    if (why) {
-      error += `: ${why}`;
+    const flash = response.headers.get('X-Zerocracy-Flash');
+    const mark = response.headers.get('X-Zerocracy-FailureMark');
+    const details = [
+      why, flash && `Flash: ${flash}`, mark && `FailureMark: ${mark}`
+    ].filter(Boolean);
+    if (details.length > 0) {
+      error += `: ${details.join(', ')}`;
     }
     throw new Error(error);
   }
