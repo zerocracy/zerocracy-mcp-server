@@ -16,11 +16,11 @@ test:
 	node --experimental-vm-modules node_modules/.bin/jest --config jest.config.ts --no-color --ci
 
 it:
-	mkdir -p temp
+	set -e; response=$$(mktemp "$${TMPDIR:-/tmp}/zerocracy-tools.XXXXXX"); \
+	trap 'rm -f -- "$$response"' EXIT; \
 	npx -y @modelcontextprotocol/inspector --cli --config test/fixtures/claude-desktop-config.json \
-		--server zerocracy --method tools/list > temp/tools.json
-	jq empty temp/tools.json || { cat temp/tools.json; exit 1; }
-	rm -rf temp
+		--server zerocracy --method tools/list > "$$response"; \
+	jq empty "$$response" || { cat "$$response"; exit 1; }
 
 tsc:
 	npx -y tsc --noEmit --project tsconfig.json
