@@ -32,9 +32,7 @@ try {
   const pkg = JSON.parse(readFileSync(join(prefix, 'node_modules/zerocracy-mcp-server/package.json'), 'utf8'));
   console.log(`Packed bin=${pkg.bin.index}; production tsx=${pkg.dependencies.tsx ?? 'missing'}`);
   const transport = new StdioClientTransport({
-    command: process.platform === 'win32' ? process.execPath : join(prefix, 'node_modules/.bin/index'),
-    args: process.platform === 'win32'
-      ? [join(prefix, 'node_modules/zerocracy-mcp-server', pkg.bin.index)] : [],
+    command: join(prefix, 'node_modules/.bin', process.platform === 'win32' ? 'index.cmd' : 'index'),
     cwd: outside,
     env: {
       ...process.env, ZEROCRACY_TOKEN: 'test-only', npm_config_offline: 'true',
