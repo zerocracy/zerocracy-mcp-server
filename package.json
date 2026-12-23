@@ -2,24 +2,25 @@
   "type": "module",
   "author": "Yegor Bugayenko <yegor256@gmail.com> (https://www.yegor256.com/)",
   "bin": {
-    "index": "./index.ts"
+    "index": "./cli.cjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
+    "tsx": "^4.19.4",
     "zod": "^4.0.0"
   },
   "description": "MCP Server for Zerocracy",
   "devDependencies": {
     "@jest/globals": "^30.0.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.0.0",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@typescript-eslint/parser": "^8.31.1",
-    "eslint": "^10.0.0",
+    "eslint": "^10.16.0",
     "jest": "^30.0.0",
     "ts-jest": "^29.3.2",
     "ts-node": "^10.9.2",
-    "tsx": "^4.19.4",
-    "typescript": "^5.8.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.31.1"
   },
   "engines": {
