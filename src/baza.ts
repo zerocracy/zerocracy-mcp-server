@@ -37,5 +37,10 @@ export const baza = async function(path: string, method: string,
     }
     throw new Error(error);
   }
-  return await response.text();
+  const bytes = await response.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch (cause) {
+    throw new Error(`Invalid UTF-8 in the response for ${method} ${path}`, { cause });
+  }
 }
