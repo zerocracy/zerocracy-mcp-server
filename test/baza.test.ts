@@ -62,6 +62,13 @@ describe('baza', () => {
     ).rejects.toThrow(`HTTP error 303 for PUT ${host}/redirect?`);
   });
 
+  test('identifies an unreadable body after a successful status', async () => {
+    await expect(baza('/broken-body', 'GET', {}, '')).rejects.toMatchObject({
+      message: 'Failed to read the response for GET /broken-body',
+      cause: { name: 'TypeError', message: expect.any(String) }
+    });
+  });
+
   test('wraps network failures in typed Error', async () => {
     const mock = jest.spyOn(globalThis, 'fetch');
     mock.mockRejectedValue(new TypeError('fetch failed'));
