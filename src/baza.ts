@@ -5,6 +5,9 @@ export const baza = async function(path: string, method: string,
   params: Record<string, string>, body: string): Promise<string> {
   const base = (process.env.ZEROCRACY_HOST ?? 'https://www.zerocracy.com').replace(/\/+$/, '');
   const query = new URLSearchParams(params);
+  if (/[?#]/.test(base)) {
+    throw new Error('ZEROCRACY_HOST must not contain a query or fragment');
+  }
   const uri = `${base}${path}?${query.toString()}`;
   const headers: HeadersInit = new Headers();
   headers.set('Content-Type', 'text/plain');
