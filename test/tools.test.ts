@@ -5,7 +5,7 @@ import { describe, expect, test, jest, beforeEach } from '@jest/globals';
 
 type Baza = (
   path: string, method: string,
-  params: Record<string, string>, body: string
+  params: Record<string, string>, body: string, signal?: AbortSignal
 ) => Promise<string>;
 const mock = jest.fn<Baza>();
 
@@ -48,7 +48,8 @@ describe('tools', () => {
     ]);
     expect(mock).toHaveBeenCalledTimes(1);
     expect(mock).toHaveBeenCalledWith(
-      '/mcp/tool', 'PUT', { name: 'advice', product: 'product1' }, 'what is going on?'
+      '/mcp/tool', 'PUT', { name: 'advice', product: 'product1' }, 'what is going on?',
+      expect.any(AbortSignal)
     );
   });
 
@@ -96,7 +97,8 @@ describe('tools', () => {
     ]);
     expect(mock).toHaveBeenCalledTimes(1);
     expect(mock).toHaveBeenCalledWith(
-      '/mcp/tool', 'PUT', { name: 'advice', product: 'product1' }, 'what is going on?'
+      '/mcp/tool', 'PUT', { name: 'advice', product: 'product1' }, 'what is going on?',
+      expect.any(AbortSignal)
     );
   });
 });
