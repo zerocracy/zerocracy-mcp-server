@@ -25,6 +25,7 @@ const waitForResponse = async (buffer: ReadBuffer, msec = 5000): Promise<JSONRPC
 
 type ResponseType = JSONRPCMessage & {
   result?: {
+    completion?: { values: string[] };
     content?: Array<Record<string, unknown>>,
     tools?: Array<Record<string, unknown>>,
     resources?: Array<Record<string, unknown>>,
