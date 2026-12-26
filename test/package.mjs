@@ -49,7 +49,13 @@ try {
     new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('Packed startup timed out')), 10000); })
   ]);
   const tools = await client.listTools();
-  assert(tools.tools.length > 0);
+  assert(tools.tools.some(({ name }) => name === 'give_management_advice'), 'Missing management advice tool');
+  const prompts = await client.listPrompts();
+  assert(prompts.prompts.some(({ name }) => name === 'investigate-productivity-bottlenecks'),
+    'Missing productivity prompt');
+  const templates = await client.listResourceTemplates();
+  assert(templates.resourceTemplates.some(({ name, uriTemplate }) =>
+    name === 'product' && uriTemplate === 'products://{name}'), 'Missing product resource template');
   console.log('PASS: installed bin starts outside the package with empty npm cache and offline registry');
 } finally {
   clearTimeout(deadline);
