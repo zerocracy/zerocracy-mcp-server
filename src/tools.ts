@@ -28,15 +28,10 @@ server.registerTool(
   },
   // @ts-ignore TS2589 type depth
   async ({ concern, product }: { concern: string; product: string }) => {
-    return ({
-      content: [{
-        text: await baza(
-          '/mcp/tool', 'PUT',
-          { name: 'advice', product: product },
-          concern
-        ),
-        type: 'text'
-      }]
-    });
+    const text = await baza('/mcp/tool', 'PUT', { name: 'advice', product }, concern);
+    if (text.trim().length === 0) {
+      throw new Error('Baza returned no management advice');
+    }
+    return { content: [{ text, type: 'text' }] };
   }
 );
