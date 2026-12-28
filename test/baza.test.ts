@@ -35,16 +35,31 @@ describe('baza', () => {
     expect(body).toContain('Disallow');
   });
 
+  test.each<[string, string, Record<string, string>, string, string]>([
+    ['/products', 'GET', {}, '', 'hello-world\nfoo-bar'],
+    ['/mcp/tool', 'PUT', { product: 'hello-world' }, 'Help', 'Advice about hello-world'],
+    ['/mcp/resource', 'PUT', { product: 'hello-world' }, '', 'Details about hello-world']
+  ])(
+    'fetches %s when the host has a trailing slash',
+    async (path, method, params, body, expected) => {
+      process.env.ZEROCRACY_HOST = `${host}/`;
+      await expect(baza(path, method, params, body)).resolves.toBe(expected);
+    }
+  );
+
   test('fetches non-existing page', async () => {
     await expect(
-      baza('/this/path/does/not/exist', 'POST', {}, 'boom')
-    ).rejects.toThrow('HTTP error 404');
+      baza('/this/path/does/not/exist', 'POST', { product: 'hello world' }, 'boom')
+    ).rejects.toThrow(
+      `HTTP error 404 for POST ${host}/this/path/does/not/exist?product=hello+world`
+      + ': No page at /this/path/does/not/exist'
+    );
   });
 
   test('does not follow redirects', async () => {
     await expect(
       baza('/redirect', 'PUT', {}, '')
-    ).rejects.toThrow('HTTP error 303');
+    ).rejects.toThrow(`HTTP error 303 for PUT ${host}/redirect?`);
   });
 
   test('wraps network failures in typed Error', async () => {
