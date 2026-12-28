@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
 
+const subject = (name: string): string => name.trim() ? `"${name}"` : 'my product';
+
 // @ts-ignore Zod v3/v4 type compat with SDK v1.29
 server.registerPrompt(
   'investigate-productivity-bottlenecks',
@@ -18,7 +20,7 @@ server.registerPrompt(
         text: to_gpt(
           `
           I'm seriously concerned about the lackluster productivity in the development
-            of "${product}" under the supervision of Zerocracy.
+            of ${subject(product)} under the supervision of Zerocracy.
           The team is clearly underperforming, and this needs to change immediately.
           I want one concrete action—no fluff, no vague suggestions.
           Should we overhaul the roadmap, tighten CI/CD,
