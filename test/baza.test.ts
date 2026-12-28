@@ -4,6 +4,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { baza } from '../src/baza.js';
 import { FakeBaza } from './fakes/FakeBaza.js';
+import { once } from './helpers/once.js';
 
 describe('baza', () => {
   const fake = new FakeBaza();
@@ -38,7 +39,10 @@ describe('baza', () => {
   test.each<[string, string, Record<string, string>, string, string]>([
     ['/products', 'GET', {}, '', 'hello-world\nfoo-bar'],
     ['/mcp/tool', 'PUT', { product: 'hello-world' }, 'Help', 'Advice about hello-world'],
-    ['/mcp/resource', 'PUT', { product: 'hello-world' }, '', 'Details about hello-world']
+    [
+      '/mcp/resource', 'PUT', { name: 'product', product: 'hello-world' },
+      '', 'Details about hello-world'
+    ]
   ])(
     'fetches %s when the host has a trailing slash',
     async (path, method, params, body, expected) => {
@@ -46,6 +50,16 @@ describe('baza', () => {
       await expect(baza(path, method, params, body)).resolves.toBe(expected);
     }
   );
+
+  test('routes a product read through HTTP to the named Baza resource', async () => {
+    const answer = await once({
+      jsonrpc: '2.0', id: 1, method: 'resources/read',
+      params: { uri: 'products://foo-bar' }
+    });
+    expect(answer.result?.contents).toMatchObject([
+      { uri: 'products://foo-bar', text: 'Details about foo-bar' }
+    ]);
+  });
 
   test('fetches non-existing page', async () => {
     await expect(
