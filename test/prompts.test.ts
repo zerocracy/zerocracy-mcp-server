@@ -32,7 +32,7 @@ describe('prompts', () => {
     });
     expect(answer).toHaveProperty('result');
     expect(answer.result).toHaveProperty('messages');
-    expect(answer.result?.messages?.length).toBeGreaterThan(0);
+    expect(answer.result?.messages?.[0]).toHaveProperty('role', 'user');
     const content = answer.result?.messages?.[0]?.content as { text?: string };
     expect(content?.text).toContain('test-app');
     expect(content?.text).not.toContain('\n');
