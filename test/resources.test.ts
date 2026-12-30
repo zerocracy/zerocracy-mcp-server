@@ -45,6 +45,37 @@ describe('resources', () => {
     expect(resource).toHaveProperty('description');
   });
 
+  test('reports a failed catalog lookup instead of an empty list', async (): Promise<void> => {
+    mock.mockRejectedValueOnce(new Error('Catalog unavailable'));
+    const reply = await once({
+      jsonrpc: '2.0' as const,
+      id: 'catalog-error',
+      method: 'resources/list'
+    });
+    expect(reply).toMatchObject({
+      id: 'catalog-error',
+      error: { message: expect.stringContaining('Catalog unavailable') }
+    });
+    expect(reply).not.toHaveProperty('result');
+  });
+
+  test('fetches the catalog again after a failed lookup', async (): Promise<void> => {
+    mock.mockRejectedValueOnce(new Error('Catalog unavailable'));
+    await once({ jsonrpc: '2.0' as const, id: 10, method: 'resources/list' });
+    mock.mockResolvedValueOnce('saturn');
+    const retry = await once({
+      jsonrpc: '2.0' as const,
+      id: 11,
+      method: 'resources/list'
+    });
+    expect(mock).toHaveBeenCalledTimes(2);
+    expect(mock).toHaveBeenLastCalledWith('/products', 'GET', {}, '');
+    expect(retry).toMatchObject({
+      id: 11,
+      result: { resources: [{ name: 'saturn', uri: 'products://saturn' }] }
+    });
+  });
+
   test('fetches fake resource details', async (): Promise<void> => {
     const list = await once({
       jsonrpc: '2.0' as const,
