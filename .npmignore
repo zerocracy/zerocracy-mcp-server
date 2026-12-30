@@ -3,6 +3,9 @@ fakes/
 fixtures/
 helpers/
 test/
+coverage/
+dist/
+temp/
 .0pdd.yml
 .gitattributes
 .pdd

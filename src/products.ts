@@ -5,7 +5,8 @@ import { baza } from './baza.js';
 
 export async function productNames(): Promise<string[]> {
   const names = await baza('/products', 'GET', {}, '');
-  return names.split('\n').map(name => name.trim()).filter(name => name.length > 0);
+  const products = names.split('\n').map(name => name.trim()).filter(name => name.length > 0);
+  return [...new Set(products)];
 }
 
 type Suggestions = {

@@ -30,7 +30,7 @@ describe('resources', () => {
   });
 
   test('completes the prompt and resource from the same product list', async (): Promise<void> => {
-    mock.mockResolvedValue('Atlas\nAtoll\nOther');
+    mock.mockResolvedValue('Atlas\nAtoll\n Atlas \nOther');
     for (const [ref, name] of [
       [{ type: 'ref/prompt', name: 'investigate-productivity-bottlenecks' }, 'product'],
       [{ type: 'ref/resource', uri: 'products://{name}' }, 'name']
@@ -67,6 +67,7 @@ describe('resources', () => {
     const settings = jest.replaceProperty(process, 'env', { ...process.env });
     try {
       process.env.ZEROCRACY_HOST = 'http://catalog-one.example';
+      process.env.ZEROCRACY_TOKEN = 'first-test-account';
       mock.mockResolvedValueOnce('Atlas');
       await expect(completeProduct('')).resolves.toEqual(['Atlas']);
       process.env.ZEROCRACY_HOST = 'http://catalog-two.example';
@@ -125,6 +126,13 @@ describe('resources', () => {
     expect(content).toHaveProperty('text');
   });
 
+  test('names the exact product in each description', async (): Promise<void> => {
+    const product = 'Studio  A : R&D';
+    mock.mockResolvedValueOnce(product);
+    const answer = await once({ jsonrpc: '2.0' as const, id: 1, method: 'resources/list' });
+    expect(answer.result?.resources?.[0]?.description).toContain(`"${product}"`);
+  });
+
   test('skips blank and whitespace-only product records', async (): Promise<void> => {
     mock.mockImplementation(async (path, method, params, body) => {
       if (path === '/products' && method === 'GET') {
@@ -145,6 +153,20 @@ describe('resources', () => {
     expect(resources.map((r) => r.uri)).toStrictEqual([
       'products://product1',
       'products://product2'
+    ]);
+  });
+
+  test('lists each normalized product once in its original order', async (): Promise<void> => {
+    mock.mockResolvedValue('product2\n product1 \r\nproduct2\n\tproduct1\t\n\nProduct1\n');
+    const answer = await once({
+      jsonrpc: '2.0' as const,
+      id: 1,
+      method: 'resources/list'
+    });
+    expect(answer.result?.resources).toMatchObject([
+      { name: 'product2', uri: 'products://product2' },
+      { name: 'product1', uri: 'products://product1' },
+      { name: 'Product1', uri: 'products://Product1' }
     ]);
   });
 
