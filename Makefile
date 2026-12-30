@@ -13,7 +13,7 @@ lint:
 	npx -y eslint . --config eslint.config.mjs
 
 test:
-	node --experimental-vm-modules node_modules/.bin/jest --config jest.config.ts --no-color --ci
+	node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.ts --no-color --ci
 
 it:
 	mkdir -p temp
