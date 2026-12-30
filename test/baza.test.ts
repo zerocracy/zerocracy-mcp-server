@@ -56,6 +56,40 @@ describe('baza', () => {
     );
   });
 
+  test('rejects a partial catalog even if it contains a complete product name', async () => {
+    const page = new Response('hello-world\n', {
+      status: 206,
+      headers: { 'Content-Range': 'bytes 0-11/19', 'Content-Type': 'text/plain' }
+    });
+    const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(page);
+    try {
+      await expect(baza('/products', 'GET', {}, '')).rejects.toThrow(
+        `HTTP error 206 for GET ${host}/products?`
+      );
+    } finally {
+      mock.mockRestore();
+    }
+    await expect(baza('/products', 'GET', {}, '')).resolves.toBe('hello-world\nfoo-bar');
+  });
+
+  test('rejects an acceptance notice in place of completed advice', async () => {
+    const pending = new Response('Queued', {
+      status: 202,
+      headers: { 'Retry-After': '10', 'Content-Type': 'text/plain' }
+    });
+    const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(pending);
+    const advice = (): Promise<string> =>
+      baza('/mcp/tool', 'PUT', { product: 'books' }, 'Slow builds');
+    try {
+      await expect(advice()).rejects.toThrow(
+        `HTTP error 202 for PUT ${host}/mcp/tool?product=books`
+      );
+    } finally {
+      mock.mockRestore();
+    }
+    await expect(advice()).resolves.toBe('Advice about books');
+  });
+
   test('does not follow redirects', async () => {
     await expect(
       baza('/redirect', 'PUT', {}, '')
