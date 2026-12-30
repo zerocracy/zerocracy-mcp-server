@@ -3,7 +3,6 @@
 
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { baza } from './baza.js';
-import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
 
 export type Resource = {
@@ -26,15 +25,11 @@ server.resource(
             .split("\n")
             .map((p) => p.trim())
             .filter((p) => p.length > 0);
-          list = products.map((product) => ({
+          list = [...new Set(products)].map((product) => ({
             uri: `products://${product}`,
             name: product,
-            description: to_gpt(
-              `
-              A software product named \"${product}\" is being developed by
-              a team of programmers under the supervision of Zerocracy.
-              `
-            ),
+            description: `A software product named "${product}" is being developed by ` +
+              'a team of programmers under the supervision of Zerocracy.',
             mimeType: 'text/plain'
           }));
         }

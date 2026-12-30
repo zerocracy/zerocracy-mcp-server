@@ -3,7 +3,7 @@
 
 export const baza = async function(path: string, method: string,
   params: Record<string, string>, body: string): Promise<string> {
-  const base = process.env.ZEROCRACY_HOST ?? 'https://www.zerocracy.com';
+  const base = (process.env.ZEROCRACY_HOST ?? 'https://www.zerocracy.com').replace(/\/+$/, '');
   const query = new URLSearchParams(params);
   const uri = `${base}${path}?${query.toString()}`;
   const headers: HeadersInit = new Headers();
@@ -30,7 +30,7 @@ export const baza = async function(path: string, method: string,
     );
   }
   if (response.status != 200) {
-    let error = `HTTP error ${response.status}`;
+    let error = `HTTP error ${response.status} for ${method} ${uri}`;
     const why = response.headers.get('X-Zerocracy-Failure');
     if (why) {
       error += `: ${why}`;
