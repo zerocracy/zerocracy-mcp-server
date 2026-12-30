@@ -13,14 +13,14 @@ lint:
 	npx -y eslint . --config eslint.config.mjs
 
 test:
-	node --experimental-vm-modules node_modules/.bin/jest --config jest.config.ts --no-color --ci
+	node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.ts --no-color --ci
 
 it:
 	set -e; response=$$(mktemp "$${TMPDIR:-/tmp}/zerocracy-tools.XXXXXX"); \
 	trap 'rm -f -- "$$response"' EXIT; \
 	npx -y @modelcontextprotocol/inspector --cli --config test/fixtures/claude-desktop-config.json \
 		--server zerocracy --method tools/list > "$$response"; \
-	jq empty "$$response" || { cat "$$response"; exit 1; }
+	jq -es 'length == 1 and any(.[0].tools[]?; .name == "give_management_advice")' "$$response" > /dev/null || { cat "$$response"; exit 1; }
 
 tsc:
 	npx -y tsc --noEmit --project tsconfig.json

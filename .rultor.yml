@@ -14,7 +14,7 @@ release:
   pre: false
   script: |
     [[ "${tag}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit -1
-    sed -i "s/0\.0\.0/${tag}/" package.json
+    npm version --no-git-tag-version --ignore-scripts "${tag}"
     sed -i "s/0\.0\.0/${tag}/" src/server.ts
     make
     git commit -am "set version to ${tag}"

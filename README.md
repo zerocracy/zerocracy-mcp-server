@@ -11,8 +11,9 @@ If you let Zerocracy help manage your product development,
 you may also enjoy integrating its management advice into your
 AI agent. For example, [Claude Desktop] becomes smarter when connected
 to Zerocracy via this [MCP] server.
-Add the following configuration to the `claude-desktop-config.json` file
-of [Claude Desktop] (you can get the token from [Zerocracy]):
+In [Claude Desktop], open Settings, select Developer, and click Edit Config.
+Add the following configuration to `claude_desktop_config.json`
+(you can get the token from [Zerocracy]):
 
 ```json
 {
@@ -21,7 +22,7 @@ of [Claude Desktop] (you can get the token from [Zerocracy]):
       "command": "npx",
       "args": [
         "-y",
-        "zerocracy/zerocracy-mcp-server",
+        "zerocracy/zerocracy-mcp-server"
       ],
       "env": {
         "ZEROCRACY_TOKEN": "<YOUR-ZEROCRACY-TOKEN>"
@@ -38,8 +39,8 @@ you can truly enjoy AI-driven vibe-management.
 
 ## How to Contribute
 
-To test this project, simply run the following commands (you'll need
-[Node] 18+, [Npm], and [GNU make] installed):
+To run the development checks, install [Node] 24, [Npm], and [GNU make],
+then run:
 
 ```bash
 npm install
