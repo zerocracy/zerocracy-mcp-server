@@ -74,6 +74,13 @@ describe('resources', () => {
     expect(content).toHaveProperty('text');
   });
 
+  test('names the exact product in each description', async (): Promise<void> => {
+    const product = 'Studio  A : R&D';
+    mock.mockResolvedValueOnce(product);
+    const answer = await once({ jsonrpc: '2.0' as const, id: 1, method: 'resources/list' });
+    expect(answer.result?.resources?.[0]?.description).toContain(`"${product}"`);
+  });
+
   test('skips blank and whitespace-only product records', async (): Promise<void> => {
     mock.mockImplementation(async (path, method, params, body) => {
       if (path === '/products' && method === 'GET') {
@@ -94,6 +101,20 @@ describe('resources', () => {
     expect(resources.map((r) => r.uri)).toStrictEqual([
       'products://product1',
       'products://product2'
+    ]);
+  });
+
+  test('lists each normalized product once in its original order', async (): Promise<void> => {
+    mock.mockResolvedValue('product2\n product1 \r\nproduct2\n\tproduct1\t\n\nProduct1\n');
+    const answer = await once({
+      jsonrpc: '2.0' as const,
+      id: 1,
+      method: 'resources/list'
+    });
+    expect(answer.result?.resources).toMatchObject([
+      { name: 'product2', uri: 'products://product2' },
+      { name: 'product1', uri: 'products://product1' },
+      { name: 'Product1', uri: 'products://Product1' }
     ]);
   });
 

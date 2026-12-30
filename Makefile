@@ -13,13 +13,13 @@ lint:
 	npx -y eslint . --config eslint.config.mjs
 
 test:
-	node --experimental-vm-modules node_modules/.bin/jest --config jest.config.ts --no-color --ci
+	node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.ts --no-color --ci
 
 it:
 	mkdir -p temp
 	npx -y @modelcontextprotocol/inspector --cli --config test/fixtures/claude-desktop-config.json \
 		--server zerocracy --method tools/list > temp/tools.json
-	jq empty temp/tools.json || { cat temp/tools.json; exit 1; }
+	jq -es 'length == 1 and any(.[0].tools[]?; .name == "give_management_advice")' temp/tools.json > /dev/null || { cat temp/tools.json; exit 1; }
 	rm -rf temp
 
 tsc:
