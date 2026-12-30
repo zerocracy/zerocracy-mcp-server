@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "zerocracy": {
-      "args": [],
-      "command": "./index.ts",
+      "args": ["./cli.cjs"],
+      "command": "node",
       "env": {
         "ZEROCRACY_TOKEN": "48cfeb80-ffff-ffff-ffff-9f65f9bdfdaa"
       }
