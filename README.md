@@ -10,7 +10,8 @@
 If you let Zerocracy help manage your product development,
 you may also enjoy integrating its management advice into your
 AI agent. For example, [Claude Desktop] becomes smarter when connected
-to Zerocracy via this [MCP] server.
+to Zerocracy via this [MCP] server. Install [Node] 22.12.0 or later on the
+computer that runs the server.
 In [Claude Desktop], open Settings, select Developer, and click Edit Config.
 Add the following configuration to `claude_desktop_config.json`
 (you can get the token from [Zerocracy]):
