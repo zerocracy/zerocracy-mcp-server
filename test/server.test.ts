@@ -62,6 +62,29 @@ describe('server', () => {
     }
   });
 
+  test('ignores a list change before the resource response', async (): Promise<void> => {
+    mock.mockImplementationOnce(async () => {
+      server.sendResourceListChanged();
+      return 'first';
+    });
+    const reply = await once({ jsonrpc: '2.0', id: 'list', method: 'resources/list' });
+    expect(reply).toMatchObject({ id: 'list', result: { resources: [{ name: 'first' }] } });
+  });
+
+  test('matches the request ID without coercion', async (): Promise<void> => {
+    mock.mockImplementationOnce(async () => {
+      await server.server.transport?.send({ jsonrpc: '2.0', id: 7, result: {} });
+      return 'second';
+    });
+    const reply = await once({ jsonrpc: '2.0', id: '7', method: 'resources/list' });
+    expect(reply).toMatchObject({ id: '7', result: { resources: [{ name: 'second' }] } });
+  });
+
+  test('returns a matching error response even with ID zero', async (): Promise<void> => {
+    const reply = await once({ jsonrpc: '2.0', id: 0, method: 'unknown/request' });
+    expect(reply).toMatchObject({ id: 0, error: { code: -32601 } });
+  });
+
   test('connects to transport', async (): Promise<void> => {
     const transport = new FakeTransport();
     await server.connect(transport);

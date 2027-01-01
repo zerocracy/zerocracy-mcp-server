@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { Readable, Writable } from "node:stream";
-import { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { JSONRPCMessage, JSONRPCRequest, RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { ReadBuffer, serializeMessage } from "@modelcontextprotocol/sdk/shared/stdio.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { server } from '../../src/server.js';
@@ -10,13 +10,18 @@ import '../../src/tools.js';
 import '../../src/resources.js';
 import '../../src/prompts.js';
 
-const waitForResponse = async (buffer: ReadBuffer, msec = 5000): Promise<JSONRPCMessage | null> => {
+const waitForResponse = async (
+  buffer: ReadBuffer, id: RequestId, msec = 5000
+): Promise<JSONRPCMessage | null> => {
   const start = Date.now();
   let message: JSONRPCMessage | null = null;
   while (Date.now() - start < msec) {
     message = buffer.readMessage();
     if (message !== null) {
-      return message;
+      if (!('method' in message) && message.id === id) {
+        return message;
+      }
+      continue;
     }
     await new Promise(resolve => setTimeout(resolve, 50));
   }
@@ -34,7 +39,7 @@ type ResponseType = JSONRPCMessage & {
   }
 };
 
-export const once = async (message: JSONRPCMessage): Promise<ResponseType> => {
+export const once = async (message: JSONRPCRequest): Promise<ResponseType> => {
   await server.close();
   const stdin = new Readable({
     read(): void {
@@ -53,7 +58,7 @@ export const once = async (message: JSONRPCMessage): Promise<ResponseType> => {
     await server.close();
   }
   await server.connect(new StdioServerTransport(stdin, stdout));
-  const answer = await waitForResponse(buffer, 10000);
+  const answer = await waitForResponse(buffer, message.id, 10000);
   await server.close();
   if (answer == null) {
     throw new Error('No message returned');
