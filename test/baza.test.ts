@@ -62,6 +62,36 @@ describe('baza', () => {
     ).rejects.toThrow(`HTTP error 303 for PUT ${host}/redirect?`);
   });
 
+  test.each([
+    ['Ops+A', 'Ops A'],
+    ['R&D', 'R'],
+    ['team%2Fone', 'team/one'],
+    ['docs#en', 'docs']
+  ])('keeps advice for %s distinct from advice for %s', async (first, second) => {
+    const advice = (product: string): Promise<string> => baza(
+      '/mcp/tool', 'PUT', { name: 'advice', product }, 'Which builds ran?'
+    );
+    await expect(advice(first)).resolves.toBe(`Advice about ${first}`);
+    await expect(advice(second)).resolves.toBe(`Advice about ${second}`);
+  });
+
+  test('sends the entire product name when reading a resource', async () => {
+    const product = 'C++ & C#';
+    await expect(
+      baza('/mcp/resource', 'PUT', { name: 'product', product }, '')
+    ).resolves.toBe(`Details about ${product}`);
+  });
+
+  test('keeps a parameter-like product intact in the error URL', async () => {
+    const product = 'docs&name=other';
+    await expect(
+      baza('/missing', 'PUT', { name: 'product', product }, '')
+    ).rejects.toThrow(
+      `HTTP error 404 for PUT ${host}/missing?name=product&product=docs%26name%3Dother`
+      + ': No page at /missing'
+    );
+  });
+
   test('wraps network failures in typed Error', async () => {
     const mock = jest.spyOn(globalThis, 'fetch');
     mock.mockRejectedValue(new TypeError('fetch failed'));
