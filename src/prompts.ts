@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025-2026 Zerocracy
 // SPDX-License-Identifier: MIT
 
+import { completable } from '@modelcontextprotocol/sdk/server/completable.js';
+import { completeProduct } from './products.js';
 import { z } from 'zod';
 import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
@@ -8,7 +10,7 @@ import { server } from './server.js';
 // @ts-ignore Zod v3/v4 type compat with SDK v1.29
 server.registerPrompt(
   'investigate-productivity-bottlenecks',
-  { argsSchema: { product: z.string() } },
+  { argsSchema: { product: completable(z.string(), completeProduct) } },
   // @ts-ignore TS2589: type instantiation depth
   ({ product }: { product: string }) => ({
     messages: [{
