@@ -51,4 +51,7 @@ export class FakeBaza {
       this.http.close((): void => resolve());
     });
   }
+  onNextRequest(receive: (req: IncomingMessage) => void): void {
+    this.http.once('request', receive);
+  }
 }

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025-2026 Zerocracy
 // SPDX-License-Identifier: MIT
 
+import type { IncomingMessage } from 'node:http';
 import { afterAll, beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { baza } from '../src/baza.js';
 import { FakeBaza } from './fakes/FakeBaza.js';
@@ -20,6 +21,19 @@ describe('baza', () => {
   beforeEach(() => {
     process.env.ZEROCRACY_HOST = host;
     process.env.ZEROCRACY_TOKEN = 'test-token';
+  });
+
+  test('sends the current Zerocracy token with each request', async (): Promise<void> => {
+    const received: Array<string | string[] | undefined> = [];
+    const record = (req: IncomingMessage): void => {
+      received.push(req.headers['x-zerocracy-token']);
+    };
+    fake.onNextRequest(record);
+    await baza('/products', 'GET', {}, '');
+    process.env.ZEROCRACY_TOKEN = 'replacement-token';
+    fake.onNextRequest(record);
+    await baza('/mcp/tool', 'PUT', { product: 'hello-world' }, 'Help');
+    expect(received).toEqual(['test-token', 'replacement-token']);
   });
 
   test('throws when ZEROCRACY_TOKEN is not set', async (): Promise<void> => {
