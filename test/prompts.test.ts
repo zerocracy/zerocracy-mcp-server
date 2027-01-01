@@ -38,6 +38,37 @@ describe('prompts', () => {
     expect(content?.text).not.toContain('\n');
   });
 
+  test('advertises product as a required prompt argument', async (): Promise<void> => {
+    const answer = await once({
+      jsonrpc: '2.0' as const,
+      id: 'prompt-schema',
+      method: 'prompts/list'
+    });
+    expect(answer.result?.prompts).toContainEqual(expect.objectContaining({
+      name: 'investigate-productivity-bottlenecks',
+      arguments: expect.arrayContaining([
+        expect.objectContaining({ name: 'product', required: true })
+      ])
+    }));
+  });
+
+  test('rejects a missing product without producing a prompt', async (): Promise<void> => {
+    const answer = await once({
+      jsonrpc: '2.0' as const,
+      id: 'missing-product',
+      method: 'prompts/get',
+      params: {
+        name: 'investigate-productivity-bottlenecks',
+        arguments: {}
+      }
+    });
+    expect(answer).toMatchObject({
+      id: 'missing-product',
+      error: { code: -32602, message: expect.stringContaining('product') }
+    });
+    expect(answer).not.toHaveProperty('result');
+  });
+
   test('handles empty product name', async (): Promise<void> => {
     const answer = await once({
       jsonrpc: '2.0' as const,
