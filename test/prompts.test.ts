@@ -38,22 +38,23 @@ describe('prompts', () => {
     expect(content?.text).not.toContain('\n');
   });
 
-  test('handles empty product name', async (): Promise<void> => {
-    const answer = await once({
-      jsonrpc: '2.0' as const,
-      id: 1,
-      method: 'prompts/get',
-      params: {
-        name: 'investigate-productivity-bottlenecks',
-        arguments: {
-          product: ''
+  test.each(['', '   ', ' \t\n '])(
+    'keeps the prompt meaningful for a blank product %j',
+    async (product): Promise<void> => {
+      const answer = await once({
+        jsonrpc: '2.0' as const,
+        id: 1,
+        method: 'prompts/get',
+        params: {
+          name: 'investigate-productivity-bottlenecks',
+          arguments: { product }
         }
-      }
-    });
-    expect(answer.result?.messages?.length).toBeGreaterThan(0);
-    const content = answer.result?.messages?.[0]?.content as { text?: string };
-    expect(typeof content?.text).toBe('string');
-  });
+      });
+      const content = answer.result?.messages?.[0]?.content as { text?: string };
+      expect(content?.text).toContain('development of my product under the supervision');
+      expect(content?.text).not.toMatch(/"\s*"/);
+    }
+  );
 
   test('handles special characters in product name', async (): Promise<void> => {
     const product = 'Studio  A : foo/bar@v1.0!';
