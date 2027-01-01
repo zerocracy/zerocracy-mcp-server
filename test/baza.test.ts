@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { afterAll, beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { Server } from 'node:http';
 import { baza } from '../src/baza.js';
 import { FakeBaza } from './fakes/FakeBaza.js';
 
@@ -28,6 +29,28 @@ describe('baza', () => {
     await expect(
       baza('/robots.txt', 'GET', {}, '')
     ).rejects.toThrow('You must set ZEROCRACY_TOKEN environment variable');
+  });
+
+  test('reports a bind failure and can listen again', async (): Promise<void> => {
+    const another = new FakeBaza();
+    const listen = Server.prototype.listen;
+    const port = Number(new URL(host).port);
+    const occupied = jest.spyOn(Server.prototype, 'listen').mockImplementationOnce(
+      function (this: Server): Server {
+        return Reflect.apply(listen, this, [port, '127.0.0.1']);
+      }
+    );
+    try {
+      await expect(another.start()).rejects.toMatchObject({ code: 'EADDRINUSE' });
+    } finally {
+      occupied.mockRestore();
+    }
+    const url = await another.start();
+    try {
+      expect(await (await fetch(url + '/products')).text()).toContain('hello-world');
+    } finally {
+      await another.close();
+    }
   });
 
   test('fetches plain text', async () => {
