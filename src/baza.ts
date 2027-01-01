@@ -37,5 +37,10 @@ export const baza = async function(path: string, method: string,
     }
     throw new Error(error);
   }
+  const type = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (path === '/products' && type === 'text/html') {
+    await response.body?.cancel();
+    throw new Error('Baza returned an HTML page for /products');
+  }
   return await response.text();
 }
