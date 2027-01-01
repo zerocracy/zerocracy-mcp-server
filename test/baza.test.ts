@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { afterAll, beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { baza } from '../src/baza.js';
 import { FakeBaza } from './fakes/FakeBaza.js';
 
@@ -46,6 +48,37 @@ describe('baza', () => {
       await expect(baza(path, method, params, body)).resolves.toBe(expected);
     }
   );
+
+  test('keeps the deployment path for both catalog and advice requests', async () => {
+    const requests: string[] = [];
+    const proxy = createServer((req, res) => {
+      req.resume();
+      const target = new URL(req.url ?? '', 'http://localhost');
+      requests.push(`${req.method} ${target.pathname}`);
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      res.end(req.method === 'GET' ? 'tea+coffee' : (target.searchParams.get('product') ?? ''));
+    });
+    try {
+      proxy.listen(0, '127.0.0.1');
+      await once(proxy, 'listening');
+      const address = proxy.address();
+      if (!address || typeof address === 'string') {
+        throw new Error('Expected a local HTTP port');
+      }
+      for (const suffix of ['', '/', '///']) {
+        process.env.ZEROCRACY_HOST = `http://127.0.0.1:${address.port}/team%20one/baza${suffix}`;
+        const product = await baza('/products', 'GET', {}, '');
+        expect(product).toBe('tea+coffee');
+        await expect(baza('/mcp/tool', 'PUT', { product }, 'Help')).resolves.toBe(product);
+      }
+      expect(requests).toEqual(Array(3).fill([
+        'GET /team%20one/baza/products', 'PUT /team%20one/baza/mcp/tool'
+      ]).flat());
+    } finally {
+      process.env.ZEROCRACY_HOST = host;
+      await new Promise<void>((resolve) => proxy.close(() => resolve()));
+    }
+  });
 
   test('fetches non-existing page', async () => {
     await expect(
