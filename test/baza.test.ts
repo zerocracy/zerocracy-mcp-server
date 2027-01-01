@@ -35,6 +35,30 @@ describe('baza', () => {
     expect(body).toContain('Disallow');
   });
 
+  test.each([
+    {
+      status: 422,
+      headers: new Headers({ 'X-Zerocracy-Flash': 'Select a product' }),
+      detail: 'Flash: Select a product'
+    },
+    {
+      status: 500,
+      headers: new Headers({
+        'X-Zerocracy-Failure': 'Analysis failed',
+        'X-Zerocracy-FailureMark': 'mark-500'
+      }),
+      detail: 'Analysis failed, FailureMark: mark-500'
+    }
+  ])('keeps Baza diagnostics on HTTP $status', async ({ status, headers, detail }) => {
+    const mock = jest.spyOn(globalThis, 'fetch');
+    mock.mockResolvedValue(new Response(null, { status, headers }));
+    try {
+      await expect(baza('/products', 'GET', {}, '')).rejects.toThrow(detail);
+    } finally {
+      mock.mockRestore();
+    }
+  });
+
   test.each<[string, string, Record<string, string>, string, string]>([
     ['/products', 'GET', {}, '', 'hello-world\nfoo-bar'],
     ['/mcp/tool', 'PUT', { product: 'hello-world' }, 'Help', 'Advice about hello-world'],
