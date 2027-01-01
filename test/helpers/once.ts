@@ -34,7 +34,15 @@ type ResponseType = JSONRPCMessage & {
   }
 };
 
-export const once = async (message: JSONRPCMessage): Promise<ResponseType> => {
+let ready = Promise.resolve();
+
+export const once = (message: JSONRPCMessage): Promise<ResponseType> => {
+  const response = ready.then(() => exchange(message));
+  ready = response.then(() => undefined, () => undefined);
+  return response;
+};
+
+const exchange = async (message: JSONRPCMessage): Promise<ResponseType> => {
   await server.close();
   const stdin = new Readable({
     read(): void {
