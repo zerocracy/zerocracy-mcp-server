@@ -3,7 +3,8 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -45,15 +46,17 @@ try {
   });
   transport.stderr.on('data', (chunk) => process.stderr.write(chunk));
   client = new Client({ name: 'packed-runtime-test', version: '1.0.0' });
-  await Promise.race([
-    client.connect(transport),
+  const tools = await Promise.race([
+    client.connect(transport).then(() => client.listTools()),
     new Promise((_, reject) => { deadline = setTimeout(() => reject(new Error('Packed startup timed out')), 10000); })
   ]);
-  const tools = await client.listTools();
   assert(tools.tools.length > 0);
   console.log('PASS: installed bin starts outside the package with empty npm cache and offline registry');
 } finally {
   clearTimeout(deadline);
-  if (client) await client.close();
-  rmSync(scratch, { recursive: true, force: true });
+  try {
+    if (client) await client.close();
+  } finally {
+    await rm(scratch, { recursive: true, force: true, maxRetries: 7 });
+  }
 }
