@@ -16,7 +16,10 @@ const route = (req: IncomingMessage, res: ServerResponse): void => {
   } else if (path === '/mcp/tool') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(`Advice about ${product}`);
-  } else if (path === '/mcp/resource') {
+  } else if (
+    path === '/mcp/resource' && req.method === 'PUT'
+    && url.searchParams.get('name') === 'product'
+  ) {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(`Details about ${product}`);
   } else if (path === '/redirect') {
