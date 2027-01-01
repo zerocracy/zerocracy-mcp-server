@@ -7,7 +7,8 @@ const { spawn } = require('node:child_process');
 const { constants } = require('node:os');
 
 const child = spawn(process.execPath, [
-  require.resolve('tsx/cli'), require.resolve('./index.ts'), ...process.argv.slice(2)
+  require.resolve('tsx/cli'), '--tsconfig', require.resolve('./tsconfig.json'),
+  require.resolve('./index.ts'), ...process.argv.slice(2)
 ], { stdio: 'inherit' });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
