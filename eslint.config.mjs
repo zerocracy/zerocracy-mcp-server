@@ -1,23 +1,22 @@
 // SPDX-FileCopyrightText: Copyright (c) 2025 Zerocracy
 // SPDX-License-Identifier: MIT
 
+import { defineConfig } from 'eslint/config';
 import ts from 'typescript-eslint';
-const [recommended] = await ts.configs.recommended;
 
-export default [
+export default defineConfig([
   {
     ignores: ['dist/', 'node_modules/', 'coverage/']
   },
   {
-    ...recommended,
     files: ['**/*.ts'],
+    extends: [ts.configs.recommended],
     languageOptions: {
       parser: ts.parser,
       ecmaVersion: 2022,
       sourceType: 'module'
     },
     rules: {
-      ...recommended.rules,
       'indent': ['error', 2],
       'max-len': ['error', { code: 100 }],
       'no-magic-numbers': 'off',
@@ -36,4 +35,4 @@ export default [
       'no-var': 'error'
     }
   }
-];
+]);
