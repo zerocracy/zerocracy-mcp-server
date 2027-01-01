@@ -35,6 +35,11 @@ describe('baza', () => {
     expect(body).toContain('Disallow');
   });
 
+  test('sends the complete text of a PUT request', async () => {
+    const concern = '¿Por qué tardan las entregas?\nRelease 2';
+    await expect(baza('/echo', 'PUT', {}, concern)).resolves.toBe(concern);
+  });
+
   test.each<[string, string, Record<string, string>, string, string]>([
     ['/products', 'GET', {}, '', 'hello-world\nfoo-bar'],
     ['/mcp/tool', 'PUT', { product: 'hello-world' }, 'Help', 'Advice about hello-world'],

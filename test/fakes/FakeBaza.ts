@@ -19,6 +19,9 @@ const route = (req: IncomingMessage, res: ServerResponse): void => {
   } else if (path === '/mcp/resource') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(`Details about ${product}`);
+  } else if (path === '/echo' && req.method === 'PUT') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    req.pipe(res);
   } else if (path === '/redirect') {
     res.writeHead(303, { 'Location': 'http://localhost/elsewhere' });
     res.end('');
