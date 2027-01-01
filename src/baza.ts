@@ -35,6 +35,7 @@ export const baza = async function(path: string, method: string,
     if (why) {
       error += `: ${why}`;
     }
+    await response.body?.cancel().catch(() => undefined);
     throw new Error(error);
   }
   return await response.text();
