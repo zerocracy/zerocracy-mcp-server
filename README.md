@@ -43,9 +43,13 @@ To run the development checks, install [Node] 24, [Npm], and [GNU make],
 then run:
 
 ```bash
+jq --version
 npm install
 make
 ```
+
+If the version check fails, install [jq] before running `make`. The
+integration check uses it to read the tool list returned by the MCP Inspector.
 
 If everything builds correctly after your changes, submit a pull request.
 
@@ -60,3 +64,4 @@ npm cache and offline npm configuration. Run this check alone with `make package
 [Zerocracy]: https://www.zerocracy.com
 [GNU make]: https://www.gnu.org/software/make/
 [GitHub MCP server]: https://github.com/github/github-mcp-server
+[jq]: https://jqlang.org/download/
