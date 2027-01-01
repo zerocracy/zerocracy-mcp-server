@@ -29,27 +29,24 @@ describe('tools', () => {
     });
   });
 
-  test('takes fake advice from baza', async (): Promise<void> => {
+  test('passes the concern to Baza and returns its advice', async (): Promise<void> => {
+    const product = 'product2';
+    const concern = 'Why are releases delayed?';
+    const advice = 'Review the release checklist.';
+    mock.mockResolvedValueOnce(advice);
     const answer = await once({
       jsonrpc: '2.0' as const,
       id: 1,
       method: 'tools/call',
       params: {
         name: 'give_management_advice',
-        arguments: {
-          product: 'product1',
-          concern: 'what is going on?'
-        }
+        arguments: { product, concern }
       },
     });
-    expect(answer.result).not.toHaveProperty('isError', true);
-    expect(answer.result?.content).toEqual([
-      { type: 'text', text: 'Some advice for product product1' }
-    ]);
     expect(mock).toHaveBeenCalledTimes(1);
-    expect(mock).toHaveBeenCalledWith(
-      '/mcp/tool', 'PUT', { name: 'advice', product: 'product1' }, 'what is going on?'
-    );
+    expect(mock).toHaveBeenCalledWith('/mcp/tool', 'PUT', { name: 'advice', product }, concern);
+    expect(answer.result).not.toHaveProperty('isError', true);
+    expect(answer.result?.content).toStrictEqual([{ type: 'text', text: advice }]);
   });
 
   test.each([
