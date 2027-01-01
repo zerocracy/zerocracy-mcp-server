@@ -30,6 +30,24 @@ describe('baza', () => {
     ).rejects.toThrow('You must set ZEROCRACY_TOKEN environment variable');
   });
 
+  test('rejects an all-whitespace token before sending a request', async () => {
+    process.env.ZEROCRACY_TOKEN = ' \t ';
+    const sent = jest.spyOn(globalThis, 'fetch');
+    try {
+      await expect(
+        baza('/products', 'GET', {}, '')
+      ).rejects.toThrow('ZEROCRACY_TOKEN');
+      expect(sent).not.toHaveBeenCalled();
+    } finally {
+      sent.mockRestore();
+    }
+  });
+
+  test('accepts a nonempty token with surrounding spaces', async () => {
+    process.env.ZEROCRACY_TOKEN = '  test-token  ';
+    await expect(baza('/products', 'GET', {}, '')).resolves.toContain('hello-world');
+  });
+
   test('fetches plain text', async () => {
     const body = await baza('/robots.txt', 'GET', {}, '');
     expect(body).toContain('Disallow');
