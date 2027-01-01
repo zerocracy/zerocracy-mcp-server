@@ -6,6 +6,9 @@ import { baza } from './baza.js';
 import { to_gpt } from './to_gpt.js';
 import { server } from './server.js';
 
+// JSON Schema applies minLength to the original string, before Zod trims it.
+const nonblank = z.string().trim().min(1).meta({ pattern: '\\S' });
+
 // @ts-ignore Zod v3/v4 type compat with SDK v1.29
 server.registerTool(
   'give_management_advice',
@@ -22,8 +25,8 @@ server.registerTool(
       `
     ),
     inputSchema: {
-      concern: z.string().trim().min(1),
-      product: z.string().trim().min(1)
+      concern: nonblank,
+      product: nonblank
     }
   },
   // @ts-ignore TS2589 type depth

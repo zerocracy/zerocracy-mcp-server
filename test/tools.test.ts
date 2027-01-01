@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { describe, expect, test, jest, beforeEach } from '@jest/globals';
+import { ListToolsResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { AjvJsonSchemaValidator as Validator } from '@modelcontextprotocol/sdk/validation/ajv';
 
 type Baza = (
   path: string, method: string,
@@ -27,6 +29,19 @@ describe('tools', () => {
       }
       return body;
     });
+  });
+
+  test.each(['product', 'concern'])('advertises a nonblank %s', async (field) => {
+    const reply = await once({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+    const { tools } = ListToolsResultSchema.parse(reply.result);
+    const advice = tools.find((tool) => tool.name === 'give_management_advice');
+    if (!advice) {
+      throw new Error('Management advice tool is missing');
+    }
+    const validate = new Validator().getValidator(advice.inputSchema);
+    const valid = { product: '  app ', concern: ' Why so slow?\n' };
+    expect(validate(valid).valid).toBe(true);
+    expect(validate({ ...valid, [field]: ' \t\n' }).valid).toBe(false);
   });
 
   test('takes fake advice from baza', async (): Promise<void> => {
