@@ -37,5 +37,9 @@ export const baza = async function(path: string, method: string,
     }
     throw new Error(error);
   }
-  return await response.text();
+  try {
+    return await response.text();
+  } catch (cause) {
+    throw new Error(`Failed to read the response for ${method} ${path}`, { cause });
+  }
 }

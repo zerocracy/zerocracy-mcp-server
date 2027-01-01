@@ -19,6 +19,9 @@ const route = (req: IncomingMessage, res: ServerResponse): void => {
   } else if (path === '/mcp/resource') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(`Details about ${product}`);
+  } else if (path === '/broken-body') {
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Content-Encoding': 'gzip' });
+    res.end('incomplete');
   } else if (path === '/redirect') {
     res.writeHead(303, { 'Location': 'http://localhost/elsewhere' });
     res.end('');
