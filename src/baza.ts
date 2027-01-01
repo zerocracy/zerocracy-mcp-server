@@ -35,7 +35,7 @@ export const baza = async function(path: string, method: string,
     if (why) {
       error += `: ${why}`;
     }
-    throw new Error(error);
+    throw Object.assign(new Error(error), { status: response.status });
   }
   return await response.text();
 }
